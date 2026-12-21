@@ -322,4 +322,4 @@ Additional production security measures, including authentication, access contro
 ## License
 
 This project is licensed under the MIT License.
-See the [LICENSE](LICENSE) file for details.
+See the [LICENSE](License) file for details.
