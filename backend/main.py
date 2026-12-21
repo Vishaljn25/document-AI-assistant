@@ -11,7 +11,8 @@ from backend.services.retriever import retrieve_documents
 from backend.services.text_splitter import split_text
 from backend.services.embedding import generate_embeddings
 from backend.services.document_store import store_document
-
+from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi.responses import FileResponse
 
 # ==========================================
 # 1. FASTAPI APPLICATION
@@ -127,6 +128,10 @@ async def upload_document(file: UploadFile = File(...)):
             file.filename,
             embedded_chunks
         )
+         # Rename the saved PDF using its database document ID
+        document_path = UPLOAD_DIR / f"{document_id}.pdf"
+
+        file_path.rename(document_path)
 
         return {
             "message": "PDF processed successfully",
@@ -151,6 +156,33 @@ async def upload_document(file: UploadFile = File(...)):
     finally:
         await file.close()
 
+
+
+# ==========================================
+# 5. PDF RETRIEVAL ENDPOINT
+# ==========================================
+
+@app.get("/documents/{document_id}/file")
+def get_document_file(document_id: int):
+
+    # Construct PDF path using document ID
+    pdf_path = UPLOAD_DIR / f"{document_id}.pdf"
+
+    # Check whether the PDF exists
+    if not pdf_path.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="Document PDF not found"
+        )
+
+    # Return PDF to frontend
+    return FileResponse(
+        path=str(pdf_path),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'inline; filename="document_{document_id}.pdf"'
+        }
+    )
 
 @app.post("/ask")
 def ask_question(request: QuestionRequest):
