@@ -59,6 +59,11 @@ uploadBtn.addEventListener("click", async () => {
 
         // Save the document ID returned by FastAPI
         currentDocumentId = data.document_id;
+        // Automatically load the uploaded PDF
+        const pdfURL = `${API_URL}/documents/${currentDocumentId}/file`;
+
+        
+        await loadPDF(pdfURL);
 
         uploadStatus.textContent =
             `Successfully uploaded ${data.filename}. ` +
@@ -181,3 +186,206 @@ askBtn.addEventListener("click", async () => {
 
 // Disable asking questions until a PDF is uploaded
 askBtn.disabled = true;
+
+
+
+
+// ======================================
+// PDF VIEWER
+// ======================================
+
+// Configure PDF.js worker
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+// PDF viewer variables
+let pdfDocument = null;
+let currentPage = 1;
+let currentScale = 1.0;
+let isRendering = false;
+let pendingPage = null;
+
+// Canvas setup
+const pdfCanvas = document.getElementById("pdf-canvas");
+const pdfContext = pdfCanvas.getContext("2d");
+
+// Toolbar elements
+const pageNum = document.getElementById("page-num");
+const pageCount = document.getElementById("page-count");
+
+const prevPageBtn = document.getElementById("prev-page");
+const nextPageBtn = document.getElementById("next-page");
+
+const zoomInBtn = document.getElementById("zoom-in");
+const zoomOutBtn = document.getElementById("zoom-out");
+
+const zoomLevel = document.getElementById("zoom-level");
+const pdfPlaceholder = document.getElementById("pdf-placeholder");
+
+
+// ======================================
+// LOAD PDF
+// ======================================
+
+async function loadPDF(pdfURL) {
+
+    try {
+        pdfPlaceholder.textContent = "Loading PDF...";
+
+        const loadingTask = pdfjsLib.getDocument(pdfURL);
+
+        pdfDocument = await loadingTask.promise;
+
+        currentPage = 1;
+        currentScale = 1.0;
+
+        pageCount.textContent = pdfDocument.numPages;
+
+        pdfPlaceholder.style.display = "none";
+        pdfCanvas.style.display = "block";
+
+        updateToolbar();
+
+        await renderPage(currentPage);
+
+    } catch (error) {
+
+        console.error("PDF loading error:", error);
+
+        pdfCanvas.style.display = "none";
+        pdfPlaceholder.style.display = "block";
+        pdfPlaceholder.textContent = "Unable to load PDF.";
+
+    }
+}
+
+
+// ======================================
+// RENDER PDF PAGE
+// ======================================
+
+async function renderPage(pageNumber) {
+
+    if (!pdfDocument) return;
+
+    if (isRendering) {
+        pendingPage = pageNumber;
+        return;
+    }
+
+    isRendering = true;
+
+    try {
+
+        const page = await pdfDocument.getPage(pageNumber);
+
+        const viewport = page.getViewport({
+            scale: currentScale
+        });
+
+        pdfCanvas.width = viewport.width;
+        pdfCanvas.height = viewport.height;
+
+        const renderTask = page.render({
+            canvasContext: pdfContext,
+            viewport: viewport
+        });
+
+        await renderTask.promise;
+
+        pageNum.textContent = pageNumber;
+
+        updateToolbar();
+
+    } catch (error) {
+
+        console.error("Page rendering error:", error);
+
+    } finally {
+
+        isRendering = false;
+
+        if (pendingPage !== null) {
+
+            const nextPageToRender = pendingPage;
+
+            pendingPage = null;
+
+            renderPage(nextPageToRender);
+        }
+    }
+}
+
+
+// ======================================
+// UPDATE TOOLBAR
+// ======================================
+
+function updateToolbar() {
+
+    if (!pdfDocument) return;
+
+    pageNum.textContent = currentPage;
+
+    prevPageBtn.disabled = currentPage <= 1;
+
+    nextPageBtn.disabled =
+        currentPage >= pdfDocument.numPages;
+
+    zoomLevel.textContent =
+        Math.round(currentScale * 100) + "%";
+}
+
+
+// ======================================
+// PAGE NAVIGATION
+// ======================================
+
+prevPageBtn.addEventListener("click", () => {
+
+    if (currentPage <= 1) return;
+
+    currentPage--;
+
+    renderPage(currentPage);
+
+});
+
+
+nextPageBtn.addEventListener("click", () => {
+
+    if (!pdfDocument) return;
+
+    if (currentPage >= pdfDocument.numPages) return;
+
+    currentPage++;
+
+    renderPage(currentPage);
+
+});
+
+
+// ======================================
+// ZOOM CONTROLS
+// ======================================
+
+zoomInBtn.addEventListener("click", () => {
+
+    if (!pdfDocument) return;
+
+    currentScale = Math.min(currentScale + 0.2, 3.0);
+
+    renderPage(currentPage);
+
+});
+
+
+zoomOutBtn.addEventListener("click", () => {
+
+    if (!pdfDocument) return;
+
+    currentScale = Math.max(currentScale - 0.2, 0.4);
+
+    renderPage(currentPage);
+
+});
