@@ -14,6 +14,8 @@ DocuMind AI combines semantic search, vector embeddings and a locally hosted Lar
 - **AI Question Answering:** Generate answers using a locally hosted Ollama model.
 - **Source References:** Return document filenames and page numbers to help users identify supporting information.
 - **REST API:** Communicate between the frontend and backend using FastAPI.
+-**PDF Viewer:**DocuMind AI includes an integrated PDF viewer powered by Mozilla PDF.js, allowing users to view uploaded PDF documents directly within the application.
+
 
 ## Technology Stack
 
@@ -294,7 +296,7 @@ The tests cover:
 | PDF upload endpoint | Implemented |
 | Question-answering endpoint | Implemented |
 | Frontend dashboard | Initial implementation |
-| PDF.js document preview | Planned |
+| PDF.js document preview | Implemented |
 | Dynamic document sidebar | Planned |
 | Clickable source references | Planned |
 | Persistent chat history | Planned |
