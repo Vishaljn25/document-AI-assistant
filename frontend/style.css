@@ -487,3 +487,68 @@ input[type="file"] {
     }
 
 }
+
+
+/* PDF Viewer */
+
+.pdf-viewer {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 500px;
+    background: #1e293b;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.pdf-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.pdf-page-controls,
+.pdf-zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.pdf-toolbar button {
+    padding: 7px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    cursor: pointer;
+}
+
+.pdf-toolbar button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.pdf-container {
+    flex: 1;
+    overflow: auto;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+#pdf-canvas {
+    display: none;
+    max-width: 100%;
+    height: auto;
+    background: white;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+#pdf-placeholder {
+    color: #cbd5e1;
+    text-align: center;
+    margin-top: 100px;
+}
