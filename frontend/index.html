@@ -1,182 +1,166 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>Document AI system</title>
 
-    <link rel="stylesheet" href="style.css">
-</head>
+    <link rel="stylesheet" href="style.css" />
+  </head>
 
-<body>
-
+  <body>
     <div class="app-container">
+      <!-- LEFT SIDEBAR -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-icon">D</div>
+          <h2>DocuMind AI</h2>
+        </div>
 
-        <!-- LEFT SIDEBAR -->
-        <aside class="sidebar">
+        <button class="new-chat-btn">+ New Conversation</button>
 
-            <div class="brand">
-                <div class="brand-icon">D</div>
-                <h2>DocuMind AI</h2>
+        <div class="sidebar-section">
+          <h4>YOUR DOCUMENTS</h4>
+
+          <div class="document-list">
+            <p class="empty-documents">No documents uploaded yet</p>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <p>AI Document Assistant</p>
+          <span>Powered by Ollama</span>
+        </div>
+      </aside>
+
+      <!-- MAIN WORKSPACE -->
+      <main class="workspace">
+        <!-- TOP HEADER -->
+        <header class="topbar">
+          <div>
+            <h3>Document Workspace</h3>
+            <p>Read, analyse and understand your documents</p>
+          </div>
+
+          <div class="status-indicator">
+            <span class="status-dot"></span>
+            AI Assistant Online
+          </div>
+        </header>
+
+        <!-- THREE PANEL AREA -->
+        <div class="content-area">
+          <!-- DOCUMENT VIEWER -->
+          <section class="document-panel">
+            <div class="panel-header">
+              <h3>Document Preview</h3>
+              <span class="panel-label">PDF VIEWER</span>
             </div>
 
-            <button class="new-chat-btn">
-                + New Conversation
-            </button>
+            <div class="upload-area">
+              <div class="upload-icon">
+                <span>↑</span>
+              </div>
 
-            <div class="sidebar-section">
-                <h4>YOUR DOCUMENTS</h4>
+              <h3>Upload your document</h3>
 
-                <div class="document-list">
-                    <p class="empty-documents">
-                        No documents uploaded yet
-                    </p>
+              <p>Select a PDF to start analysing your document.</p>
+
+              <input type="file" id="pdf-file" accept=".pdf,application/pdf" />
+
+              <button id="upload-btn">Upload PDF</button>
+
+              <p id="upload-status"></p>
+            </div>
+
+            <div class="document-preview">
+              <div class="pdf-viewer">
+                <!-- PDF toolbar -->
+                <div class="pdf-toolbar">
+                  <div class="pdf-page-controls">
+                    <button id="prev-page" disabled>Previous</button>
+
+                    <span>
+                      Page
+                      <span id="page-num">0</span>
+                      /
+                      <span id="page-count">0</span>
+                    </span>
+
+                    <button id="next-page" disabled>Next</button>
+                  </div>
+
+                  <div class="pdf-zoom-controls">
+                    <button id="zoom-out">−</button>
+
+                    <span id="zoom-level">100%</span>
+
+                    <button id="zoom-in">+</button>
+                  </div>
                 </div>
-            </div>
 
-            <div class="sidebar-footer">
-                <p>AI Document Assistant</p>
-                <span>Powered by Ollama</span>
-            </div>
+                <!-- PDF page display -->
+                <div id="pdf-container" class="pdf-container">
+                  <div id="pdf-placeholder">
+                    Upload a PDF to view your document here.
+                  </div>
 
-        </aside>
-
-
-        <!-- MAIN WORKSPACE -->
-        <main class="workspace">
-
-            <!-- TOP HEADER -->
-            <header class="topbar">
-
-                <div>
-                    <h3>Document Workspace</h3>
-                    <p>Read, analyse and understand your documents</p>
+                  <canvas id="pdf-canvas"></canvas>
                 </div>
+              </div>
+            </div>
+          </section>
 
-                <div class="status-indicator">
-                    <span class="status-dot"></span>
-                    AI Assistant Online
-                </div>
-
-            </header>
-
-
-            <!-- THREE PANEL AREA -->
-            <div class="content-area">
-
-                <!-- DOCUMENT VIEWER -->
-                <section class="document-panel">
-
-                    <div class="panel-header">
-                        <h3>Document Preview</h3>
-                        <span class="panel-label">PDF VIEWER</span>
-                    </div>
-
-                    <div class="upload-area">
-
-                        <div class="upload-icon">
-                            <span>↑</span>
-                        </div>
-
-                        <h3>Upload your document</h3>
-
-                        <p>
-                            Select a PDF to start analysing
-                            your document.
-                        </p>
-
-                        <input
-                            type="file"
-                            id="pdf-file"
-                            accept=".pdf,application/pdf"
-                        >
-
-                        <button id="upload-btn">
-                            Upload PDF
-                        </button>
-
-                        <p id="upload-status"></p>
-
-                    </div>
-
-                    <div class="document-preview">
-                        <p>Your PDF preview will appear here.</p>
-                    </div>
-
-                </section>
-
-
-                <!-- AI CHAT -->
-                <section class="chat-panel">
-
-                    <div class="panel-header">
-                        <div>
-                            <h3>AI Assistant</h3>
-                            <span class="chat-subtitle">
-                                Ask anything about your document
-                            </span>
-                        </div>
-                    </div>
-
-
-                    <div class="chat-content">
-
-                        <div class="ai-message">
-                            <div class="ai-avatar">AI</div>
-
-                            <div class="message-bubble">
-                                Hello! I'm your AI document
-                                assistant.
-
-                                <br><br>
-
-                                Upload a PDF and ask me
-                                questions about its contents.
-                            </div>
-                        </div>
-
-                        <div id="answer">
-                            Your AI-generated answer
-                            will appear here.
-                        </div>
-
-                        <div class="sources-section">
-
-                            <h4>Sources</h4>
-
-                            <div id="sources"></div>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- QUESTION INPUT -->
-                    <div class="chat-input-area">
-
-                        <textarea
-                            id="question"
-                            placeholder="Ask a question about your document..."
-                        ></textarea>
-
-                        <button id="ask-btn">
-                            Ask AI ↑
-                        </button>
-
-                    </div>
-
-                </section>
-
+          <!-- AI CHAT -->
+          <section class="chat-panel">
+            <div class="panel-header">
+              <div>
+                <h3>AI Assistant</h3>
+                <span class="chat-subtitle">
+                  Ask anything about your document
+                </span>
+              </div>
             </div>
 
-        </main>
+            <div class="chat-content">
+              <div class="ai-message">
+                <div class="ai-avatar">AI</div>
 
+                <div class="message-bubble">
+                  Hello! I'm your AI document assistant.
+
+                  <br /><br />
+
+                  Upload a PDF and ask me questions about its contents.
+                </div>
+              </div>
+
+              <div id="answer">Your AI-generated answer will appear here.</div>
+
+              <div class="sources-section">
+                <h4>Sources</h4>
+
+                <div id="sources"></div>
+              </div>
+            </div>
+
+            <!-- QUESTION INPUT -->
+            <div class="chat-input-area">
+              <textarea
+                id="question"
+                placeholder="Ask a question about your document..."
+              ></textarea>
+
+              <button id="ask-btn">Ask AI ↑</button>
+            </div>
+          </section>
+        </div>
+      </main>
     </div>
+    <!-- PDF.js library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
     <script src="script.js"></script>
-
-</body>
+  </body>
 </html>
